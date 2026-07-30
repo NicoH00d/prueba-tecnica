@@ -6,6 +6,7 @@
  */
 
 export { getActiveLeafPaths } from './operations/getActiveLeafPaths.js';
+export { findCategoryById } from './operations/findCategoryById.js';
 
 export { PATH_SEPARATOR, formatPath, isLeaf } from './domain/category.js';
 export { walkTree } from './traversal/walkTree.js';

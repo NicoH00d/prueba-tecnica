@@ -1,6 +1,5 @@
 # Uso de IA
 
-
 Claude Code, como asistente dentro del editor.
 
 ## Para qué la usé
@@ -25,3 +24,16 @@ comparador. La IA señaló que eso ordena por code point de UTF-16 y no por orde
 alfabético del castellano: `"Ñandú"` queda después de `"Zapatos"`, y `"Árboles"`
 también. La solución con `Intl.Collator('es')` y el test que la cubre salieron
 de ahí.
+
+**4. Sintaxis y errores menores.**
+Hacía tiempo que no escribía JavaScript y no tenía del todo fresca la forma de
+programar del lenguaje. Usé la IA como apoyo para recordareso: cómo estructurar
+el código en JS (generadores, getters, módulos ESM, destructuring) y para corregir
+errores menores sobre la marcha.
+
+**5. La documentación.**
+La redacción del `README.md` la hice con IA: la estructura del documento, y
+cómo dejar por escrito las decisiones, los supuestos y el análisis de
+complejidad que ya estaban tomados en el código. Lo mismo con los comentarios y
+el JSDoc de los archivos de `src/`. Revisé que lo documentado coincidiera con lo
+que el código realmente hace.
