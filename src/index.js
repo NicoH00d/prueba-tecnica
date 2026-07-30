@@ -7,6 +7,10 @@
 
 export { getActiveLeafPaths } from './operations/getActiveLeafPaths.js';
 export { findCategoryById } from './operations/findCategoryById.js';
+export { analyzeStructure } from './operations/analyzeStructure.js';
 
-export { PATH_SEPARATOR, formatPath, isLeaf } from './domain/category.js';
+export { AnomalyCode } from './validation/anomalies.js';
+
+export { PATH_SEPARATOR, UNNAMED_SEGMENT, formatPath, isLeaf } from './domain/category.js';
 export { walkTree } from './traversal/walkTree.js';
+export { walkSafely } from './traversal/walkSafely.js';

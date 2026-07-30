@@ -20,6 +20,15 @@
 export const PATH_SEPARATOR = '/';
 
 /**
+ * Segmento que ocupa el lugar de un nombre inválido al reconstruir un path.
+ *
+ * El enunciado pide "path parcial si se pudo reconstruir": sin un marcador, un
+ * nombre vacío produciría "Electrónica//Laptops" y el path dejaría de ubicar el
+ * problema.
+ */
+export const UNNAMED_SEGMENT = '(sin nombre)';
+
+/**
  * Une los segmentos de un path en su representación textual.
  *
  * @param {string[]} segments

@@ -61,6 +61,58 @@ export function structureWithInactiveBranch() {
 }
 
 /**
+ * Estructura con un ejemplar de cada dato inválido que anticipa el enunciado,
+ * salvo los ciclos (ver `structureWithCycle`).
+ *
+ * - id 2: `name` vacío
+ * - id 3: `subcategories` no es un array
+ * - sin id: nodo sin `id` ni `active`
+ * - id 2 repetido
+ * - una entrada `null` y un string entre los hijos
+ *
+ * @returns {object}
+ */
+export function structureWithAnomalies() {
+  return {
+    id: 1,
+    name: 'Raíz',
+    active: true,
+    subcategories: [
+      { id: 2, name: '   ', active: true, subcategories: [] },
+      { id: 3, name: 'Rota', active: true, subcategories: 'nope' },
+      { name: 'Sin id', subcategories: [] },
+      { id: 2, name: 'Repetida', active: true, subcategories: [] },
+      null,
+      'no soy un nodo',
+    ],
+  };
+}
+
+/**
+ * Estructura con una referencia circular: "Nieta" vuelve a apuntar a "Raíz"
+ * reutilizando el mismo objeto en memoria.
+ *
+ * @returns {object}
+ */
+export function structureWithCycle() {
+  const root = {
+    id: 1,
+    name: 'Raíz',
+    active: true,
+    subcategories: [{ id: 2, name: 'Hija', active: true, subcategories: [] }],
+  };
+
+  root.subcategories[0].subcategories.push({
+    id: 3,
+    name: 'Nieta',
+    active: true,
+    subcategories: [root],
+  });
+
+  return root;
+}
+
+/**
  * Cadena de `depth` nodos activos, cada uno con un único hijo.
  * Sirve para verificar que el recorrido no depende del call stack.
  *

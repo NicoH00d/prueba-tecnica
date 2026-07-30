@@ -1,22 +1,23 @@
-import { formatPath, toRoots } from '../domain/category.js';
+import { toRoots } from '../domain/category.js';
+import { PathAware, extendPath } from './pathLink.js';
 
 /**
- * Recorrido genérico del árbol. Es la única pieza que sabe *cómo* se navega la
- * estructura; las operaciones de negocio se construyen encima de ella.
+ * Recorrido de un árbol **válido**. Es la pieza que usan las fases que asumen
+ * datos consistentes (1, 2 y 4); para datos crudos de una integración externa
+ * está `walkSafely`, que no confía en la estructura.
  *
  * Decisiones:
  *
  * - **Iterativo, no recursivo.** Con una pila explícita la profundidad del árbol
  *   no consume stack de JS, así que estructuras muy profundas no producen
- *   `RangeError: Maximum call stack size exceeded`. El enunciado anticipa
- *   árboles profundos en fases avanzadas.
+ *   `RangeError: Maximum call stack size exceeded`.
  * - **Generador.** El consumidor decide qué hacer con cada visita y puede cortar
  *   antes de tiempo (`break` / `return`), sin materializar la lista completa de
  *   nodos. Fase 2 se apoya justamente en eso.
  * - **`descend` en vez de "filtrar".** El nodo siempre se emite; lo configurable
  *   es si se baja a sus hijos. Eso permite que Fase 1 pode las ramas inactivas
- *   y que, más adelante, otra operación vea esos mismos nodos sin recorrerlos.
- * - **Path perezoso.** Ver {@link Visit}.
+ *   sin que el recorrido sepa nada de la regla de negocio.
+ * - **Path perezoso**, ver `PathAware`.
  *
  * El orden es pre-order (padre antes que hijos) y respeta el orden de
  * `subcategories`.
@@ -36,7 +37,7 @@ export function* walkTree(input, options = {}) {
   /**
    * Cada marco guarda el nodo pendiente y el eslabón de path de su padre.
    *
-   * @type {{ node: Category, parentId: number | null, depth: number, parentLink: PathLink | null }[]}
+   * @type {{ node: Category, parentId: number | null, depth: number, parentLink: import('./pathLink.js').PathLink | null }[]}
    */
   const stack = [];
 
@@ -48,7 +49,7 @@ export function* walkTree(input, options = {}) {
   while (stack.length > 0) {
     const { node, parentId, depth, parentLink } = stack.pop();
 
-    const link = { name: node.name, parent: parentLink };
+    const link = extendPath(parentLink, node.name);
     const visit = new Visit(node, parentId, depth, link);
 
     yield visit;
@@ -70,75 +71,25 @@ export function* walkTree(input, options = {}) {
 }
 
 /**
- * Eslabón de un path, apuntando hacia la raíz.
+ * Una visita del recorrido: el nodo más su ubicación en el árbol.
  *
- * Es una lista enlazada *persistente*: cada nodo agrega un eslabón O(1) y
- * comparte el prefijo con sus hermanos, en vez de copiar el path del padre.
- * Copiarlo costaría O(profundidad) por nodo, es decir O(n²) en un árbol con
- * forma de cadena — exactamente el caso "mucha profundidad" del enunciado.
- *
- * @typedef {object} PathLink
- * @property {string} name
- * @property {PathLink | null} parent
+ * Hereda de `PathAware` el par `pathSegments` / `path`, calculados bajo demanda.
  */
-
-/**
- * Una visita del recorrido.
- *
- * `pathSegments` y `path` se calculan **bajo demanda** y se memoizan: recorrer
- * no cuesta armar paths, sólo cuesta O(profundidad) para los nodos que el
- * consumidor realmente necesita nombrar. Fase 1, por ejemplo, sólo pide el path
- * de las hojas activas.
- */
-class Visit {
+export class Visit extends PathAware {
   /**
    * @param {Category} node
    * @param {number | null} parentId
    * @param {number} depth
-   * @param {PathLink} link
+   * @param {import('./pathLink.js').PathLink} link
    */
   constructor(node, parentId, depth, link) {
+    super(link);
     /** Nodo visitado. @type {Category} */
     this.node = node;
     /** `id` del padre, o `null` si es raíz. @type {number | null} */
     this.parentId = parentId;
     /** Profundidad; las raíces son 0. @type {number} */
     this.depth = depth;
-
-    /** @type {PathLink} */
-    this._link = link;
-    /** @type {string[] | null} */
-    this._segments = null;
-    /** @type {string | null} */
-    this._path = null;
-  }
-
-  /**
-   * Nombres desde la raíz hasta el nodo, inclusive.
-   *
-   * @returns {string[]}
-   */
-  get pathSegments() {
-    if (this._segments === null) {
-      const segments = [];
-      for (let link = this._link; link !== null; link = link.parent) {
-        segments.push(link.name);
-      }
-      this._segments = segments.reverse();
-    }
-    return this._segments;
-  }
-
-  /**
-   * Path completo, ya formateado ("Electrónica/Computadoras/Laptops").
-   *
-   * @returns {string}
-   */
-  get path() {
-    if (this._path === null) {
-      this._path = formatPath(this.pathSegments);
-    }
-    return this._path;
   }
 }
 
