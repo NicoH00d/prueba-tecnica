@@ -1,0 +1,16 @@
+{
+  "name": "category-tree",
+  "version": "0.1.0",
+  "description": "Capa de dominio para analizar, consultar y modificar estructuras jerárquicas de categorías",
+  "type": "module",
+  "main": "src/index.js",
+  "engines": {
+    "node": ">=22.6.0"
+  },
+  "scripts": {
+    "test": "node --test \"tests/**/*.test.js\"",
+    "test:watch": "node --test --watch \"tests/**/*.test.js\""
+  },
+  "license": "UNLICENSED",
+  "private": true
+}
