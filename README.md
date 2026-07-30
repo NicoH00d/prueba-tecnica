@@ -1,3 +1,9 @@
+### Estado de la entrega
+Completé hasta la **Fase 3** en aproximadamente **1 hora y media**.
+Las fases 1, 2 y 3 están cerradas: implementación, tests y documentación de
+decisiones. **La última fase estable es la Fase 3** — 41 tests en verde con
+`npm test`. La Fase 4 quedó sin empezar por tiempo.
+
 # Category Tree
 
 Capa de dominio para analizar, consultar y modificar estructuras jerárquicas de
